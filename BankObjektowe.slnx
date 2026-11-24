@@ -1,6 +1,4 @@
 <Solution>
-  <Folder Name="/Elementy rozwiązania/">
-    <File Path="Bankomat.cs" />
-  </Folder>
+  <Folder Name="/Elementy rozwiązania/" />
   <Project Path="BankObjektowe/BankObjektowe.csproj" />
 </Solution>

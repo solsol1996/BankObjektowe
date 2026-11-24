@@ -4,76 +4,70 @@ namespace BankObjektowe
 {
     internal class Automat
     {
-        private decimal[] nominaly = { 0.1m, 0.2m, 0.5m, 1.0m, 2.0m, 5.0m };
-        private int[] iloscMonet = { 0, 0, 0, 0, 0, 0 };
+        public static decimal[] Nominaly = { 0.1m, 0.2m, 0.5m, 1m, 2m, 5m };
+
+        private int[] iloscMonet = new int[Nominaly.Length];
         private int[] pojemnosc = { 2, 2, 2, 2, 2, 2 };
 
-        public void WrzucMonety(kontoBankowe konto, string monety)
+        public void WrzucMonety(KontoBankowe konto, string monety)
         {
-            string[] listaMonet = monety.Split(' ');
+            string[] elementy = monety.Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
+            decimal sumaWplacona = 0;
             int przyjete = 0;
             int zwrocone = 0;
 
-            foreach (string moneta in listaMonet)
+            foreach (string element in elementy)
             {
-                if (moneta != "")
+                string poprawionyElement = element.Replace('.', ',');
+
+                if (!decimal.TryParse(poprawionyElement, out decimal wartosc))
                 {
-                    if (!decimal.TryParse(moneta.Replace('.', ','), out decimal wartosc))
-                    {
-                        Console.WriteLine(moneta + " - nieudany odczyt");
-                        zwrocone++;
-                    }
-                    else
-                    {
-                        int indeks = -1;
+                    Console.WriteLine($"Nie rozpoznano monety: {element}");
+                    zwrocone++;
+                    continue;
+                }
 
-                        for (int i = 0; i < nominaly.Length; i++)
-                        {
-                            if (wartosc == nominaly[i])
-                            {
-                                indeks = i;
-                                break;
-                            }
-                        }
+                int indeks = Array.IndexOf(Nominaly, wartosc);
 
-                        if (indeks == -1)
-                        {
-                            Console.WriteLine(moneta + " - zly nominal");
-                            zwrocone++;
-                        }
-                        else if (iloscMonet[indeks] >= pojemnosc[indeks])
-                        {
-                            Console.WriteLine(moneta + " - brak miejsca, moneta zwrocona");
-                            zwrocone++;
-                        }
-                        else
-                        {
-                            iloscMonet[indeks]++;
-                            konto.Wplac(wartosc);
+                if (indeks == -1)
+                {
+                    Console.WriteLine($"Nieprawidłowy nominał: {wartosc} zł");
+                    zwrocone++;
+                    continue;
+                }
 
-                            Console.WriteLine(moneta + " - moneta przyjeta");
-                            przyjete++;
-                        }
-                    }
+                if (iloscMonet[indeks] >= pojemnosc[indeks])
+                {
+                    Console.WriteLine($"Brak miejsca na monety {wartosc} zł");
+                    zwrocone++;
+                    continue;
+                }
+
+                if (konto.Wplac(wartosc))
+                {
+                    iloscMonet[indeks]++;
+                    sumaWplacona += wartosc;
+                    przyjete++;
+                }
+                else
+                {
+                    zwrocone++;
                 }
             }
 
-            Console.WriteLine("\nPodsumowanie:");
-            Console.WriteLine("Przyjete monety: " + przyjete);
-            Console.WriteLine("Zwrocone monety: " + zwrocone);
+            Console.WriteLine($"Przyjęto monet: {przyjete}");
+            Console.WriteLine($"Zwrócono monet: {zwrocone}");
+            Console.WriteLine($"Wpłacono: {sumaWplacona} zł");
         }
 
         public void PokazMonety()
         {
-            Console.WriteLine("\nMonety w automacie:");
+            Console.WriteLine("Monety w automacie do wpłat:");
 
-            for (int i = 0; i < nominaly.Length; i++)
+            for (int i = 0; i < Nominaly.Length; i++)
             {
-                Console.WriteLine(
-                    nominaly[i] + " zl: " +
-                    iloscMonet[i] + "/" + pojemnosc[i]
-                );
+                Console.WriteLine($"{Nominaly[i]} zł: {iloscMonet[i]}/{pojemnosc[i]}");
             }
         }
     }

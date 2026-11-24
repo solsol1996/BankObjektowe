@@ -1,98 +1,73 @@
-﻿
-using System;
+﻿using System;
 
 namespace BankObjektowe
 {
-    internal class kontoBankowe
+    internal class KontoBankowe
     {
-        private decimal _saldo;
-        private string _nrKonta;
-
-        // Historia wpłat bez używania List
+        private decimal saldo;
+        private string nrKonta;
         private decimal[] historiaWplat = new decimal[100];
-        private int liczbaWplat = 0;
+        private int liczbaWplat;
+
+        public KontoBankowe(string nrKonta)
+        {
+            this.nrKonta = nrKonta;
+            saldo = 0;
+            liczbaWplat = 0;
+        }
 
         public decimal Saldo
         {
-            get { return _saldo; }
+            get { return saldo; }
         }
 
         public string NrKonta
         {
-            get { return _nrKonta; }
+            get { return nrKonta; }
         }
 
-        public kontoBankowe()
+        public bool Wplac(decimal kwota)
         {
-            _nrKonta = NumerKonta();
-            _saldo = 0;
-
-            Console.WriteLine("Konto zostalo utworzone.");
-        }
-
-        private string NumerKonta()
-        {
-            Random random = new Random();
-
-            string numerKonta = "";
-
-            for (int i = 0; i < 10; i++)
+            if (kwota <= 0)
             {
-                numerKonta += random.Next(0, 10);
+                return false;
             }
 
-            return numerKonta;
-        }
+            saldo += kwota;
 
-        public void stanKonta()
-        {
-            Console.WriteLine("Saldo: " + _saldo + " zl");
-            Console.WriteLine("Numer: " + _nrKonta);
-        }
-
-        public void Wplac(decimal kwota)
-        {
-            if (kwota > 0 && liczbaWplat < historiaWplat.Length)
+            if (liczbaWplat < historiaWplat.Length)
             {
-                _saldo += kwota;
-
                 historiaWplat[liczbaWplat] = kwota;
                 liczbaWplat++;
             }
+
+            return true;
         }
 
-        public void Wyplac(decimal kwota)
+        public bool Wyplac(decimal kwota)
         {
-            if (kwota <= 0 || kwota > _saldo)
+            if (kwota <= 0 || kwota > saldo)
             {
-                Console.WriteLine($"[Konto] Wypłata {kwota} zł nie udała się (brak środków lub zła kwota). Saldo: {_saldo} zł.");
+                return false;
             }
-            else
-            {
-                _saldo -= kwota;
-                Console.WriteLine($"[Konto] Wypłacono {kwota} zł. Pozostałe saldo: {_saldo} zł.");
-            }
+
+            saldo -= kwota;
+            return true;
         }
 
         public void PokazHistorie()
         {
-            Console.WriteLine("\nHistoria wplat:");
-
-            Console.WriteLine("Liczba wplat: " + liczbaWplat);
-
-            decimal suma = 0;
+            Console.WriteLine("Historia wpłat:");
 
             for (int i = 0; i < liczbaWplat; i++)
             {
-                Console.WriteLine(
-                    (i + 1) + ". " +
-                    historiaWplat[i] + " zl"
-                );
-
-                suma += historiaWplat[i];
+                Console.WriteLine($"{i + 1}. {historiaWplat[i]} zł");
             }
+        }
 
-            Console.WriteLine("Suma wplat: " + suma + " zl");
+        public void PokazSaldo()
+        {
+            Console.WriteLine($"Konto {nrKonta}: {saldo} zł");
         }
     }
 }

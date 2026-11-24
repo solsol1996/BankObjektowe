@@ -1,5 +1,4 @@
-﻿
-using System;
+﻿using System;
 
 namespace BankObjektowe
 {
@@ -7,19 +6,49 @@ namespace BankObjektowe
     {
         static void Main(string[] args)
         {
-
-            kontoBankowe k1 = new kontoBankowe();
+            KontoBankowe konto = new KontoBankowe("123456");
             Automat automat = new Automat();
+            Bankomat bankomat = new Bankomat();
 
-            automat.WrzucMonety(k1,"5 2 0.5 abc 3 5 7 2 2 2 1");
+            Console.WriteLine("=== WPŁATY ===");
 
-            k1.stanKonta();
+            automat.WrzucMonety(konto, "5 2 0,5 1 5 5 2 0,2 0,1");
 
-            k1.Wyplac(20);
+            konto.PokazSaldo();
+            konto.PokazHistorie();
 
-            k1.PokazHistorie();
+            Console.WriteLine();
+            Console.WriteLine("=== ŁADOWANIE BANKOMATU ===");
 
+            bankomat.ZaladujMonety(5m, 5);
+            bankomat.ZaladujMonety(2m, 5);
+            bankomat.ZaladujMonety(1m, 5);
+            bankomat.ZaladujMonety(0.5m, 5);
+
+            bankomat.PokazStan();
+
+            Console.WriteLine();
+            Console.WriteLine("=== WYPŁATA 7,5 ZŁ ===");
+
+            bankomat.Wyplac(konto, 7.5m);
+
+            Console.WriteLine();
+            Console.WriteLine("=== WYPŁATA WIĘKSZA NIŻ SALDO ===");
+
+            bankomat.Wyplac(konto, 100m);
+
+            Console.WriteLine();
+            Console.WriteLine("=== WYPŁATA NIEMOŻLIWEJ KWOTY ===");
+
+            bankomat.Wyplac(konto, 3.3m);
+
+            Console.WriteLine();
+            Console.WriteLine("=== KOŃCOWY STAN ===");
+
+            konto.PokazSaldo();
+            bankomat.PokazStan();
             automat.PokazMonety();
+            konto.PokazHistorie();
         }
     }
 }
