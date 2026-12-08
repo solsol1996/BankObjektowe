@@ -6,7 +6,7 @@ namespace BankObjektowe
     {
         private decimal saldo;
         private string nrKonta;
-        private decimal[] historiaWplat = new decimal[100];
+        private List<decimal> historiaWplat = new List<decimal>();
         private int liczbaWplat;
 
         public KontoBankowe(string nrKonta)
@@ -35,11 +35,8 @@ namespace BankObjektowe
 
             saldo += kwota;
 
-            if (liczbaWplat < historiaWplat.Length)
-            {
-                historiaWplat[liczbaWplat] = kwota;
-                liczbaWplat++;
-            }
+            historiaWplat.Add(kwota);
+
 
             return true;
         }

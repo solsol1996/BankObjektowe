@@ -2,13 +2,18 @@
 
 namespace BankObjektowe
 {
-    internal class Bankomat
+    internal class Bankomat : Automat
     {
-        private int[] pojemnik = new int[Automat.Nominaly.Length];
+        protected override string Nazwa => "Bankomat";
+
+        public Bankomat()
+        {
+            Pojemnosc = new int[] { 5, 5, 5, 5, 5, 5 };
+        }
 
         public void ZaladujMonety(decimal nominal, int ilosc)
         {
-            int indeks = Array.IndexOf(Automat.Nominaly, nominal);
+            int indeks = Array.IndexOf(Nominaly, nominal);
 
             if (indeks == -1)
             {
@@ -22,8 +27,27 @@ namespace BankObjektowe
                 return;
             }
 
-            pojemnik[indeks] += ilosc;
-            Console.WriteLine($"Załadowano {ilosc} monet po {nominal} zł");
+            int zaladowane = 0;
+
+            for (int i = 0; i < ilosc; i++)
+            {
+                if (!CzyJestMiejsce(indeks))
+                {
+                    break;
+                }
+
+                Pojemnik[indeks]++;
+                zaladowane++;
+            }
+
+            Console.WriteLine($"Załadowano {zaladowane} monet po {nominal} zł");
+
+            int niezmieszczone = ilosc - zaladowane;
+
+            if (niezmieszczone > 0)
+            {
+                Console.WriteLine($"Nie zmieściło się {niezmieszczone} monet po {nominal} zł");
+            }
         }
 
         public void Wyplac(KontoBankowe konto, decimal kwota)
@@ -41,15 +65,15 @@ namespace BankObjektowe
             }
 
             int kwotaWGroszach = (int)(kwota * 100);
-            int[] nominalyWGroszach = new int[Automat.Nominaly.Length];
-            int[] monetyDoWydania = new int[pojemnik.Length];
+            int[] nominalyWGroszach = new int[Nominaly.Length];
+            int[] monetyDoWydania = new int[Pojemnik.Length];
 
-            for (int i = 0; i < Automat.Nominaly.Length; i++)
+            for (int i = 0; i < Nominaly.Length; i++)
             {
-                nominalyWGroszach[i] = (int)(Automat.Nominaly[i] * 100);
+                nominalyWGroszach[i] = (int)(Nominaly[i] * 100);
             }
 
-            if (!ZnajdzMonety(Automat.Nominaly.Length - 1, kwotaWGroszach, nominalyWGroszach, monetyDoWydania))
+            if (!ZnajdzMonety(Nominaly.Length - 1, kwotaWGroszach, nominalyWGroszach, monetyDoWydania))
             {
                 Console.WriteLine("Odmowa: bankomat nie może wydać dokładnej kwoty.");
                 return;
@@ -61,18 +85,18 @@ namespace BankObjektowe
                 return;
             }
 
-            for (int i = 0; i < pojemnik.Length; i++)
+            for (int i = 0; i < Pojemnik.Length; i++)
             {
-                pojemnik[i] -= monetyDoWydania[i];
+                Pojemnik[i] -= monetyDoWydania[i];
             }
 
             Console.WriteLine($"Wypłacono {kwota} zł");
 
-            for (int i = Automat.Nominaly.Length - 1; i >= 0; i--)
+            for (int i = Nominaly.Length - 1; i >= 0; i--)
             {
                 if (monetyDoWydania[i] > 0)
                 {
-                    Console.WriteLine($"{Automat.Nominaly[i]} zł: {monetyDoWydania[i]} szt.");
+                    Console.WriteLine($"{Nominaly[i]} zł: {monetyDoWydania[i]} szt.");
                 }
             }
         }
@@ -89,7 +113,7 @@ namespace BankObjektowe
                 return false;
             }
 
-            int maksymalnaLiczba = Math.Min(pojemnik[indeks], pozostalaKwota / nominalyWGroszach[indeks]);
+            int maksymalnaLiczba = Math.Min(Pojemnik[indeks], pozostalaKwota / nominalyWGroszach[indeks]);
 
             for (int liczba = maksymalnaLiczba; liczba >= 0; liczba--)
             {
@@ -103,21 +127,6 @@ namespace BankObjektowe
 
             monetyDoWydania[indeks] = 0;
             return false;
-        }
-
-        public void PokazStan()
-        {
-            decimal suma = 0;
-
-            Console.WriteLine("Monety w bankomacie:");
-
-            for (int i = 0; i < pojemnik.Length; i++)
-            {
-                Console.WriteLine($"{Automat.Nominaly[i]} zł: {pojemnik[i]} szt.");
-                suma += pojemnik[i] * Automat.Nominaly[i];
-            }
-
-            Console.WriteLine($"Łącznie: {suma} zł");
         }
     }
 }
